@@ -9,65 +9,116 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(uuid())
-  email     String    @unique
-  password  String
-  name      String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  image     String?
-  role      UserRole  @default(USER)
-  problems  Problem[]
-  submission Submission[]
+  id            String          @id @default(uuid())
+  email         String          @unique
+  password      String
+  name          String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  image         String?
+  role          UserRole        @default(USER)
+  playlists     Playlist[]
+  problems      Problem[]
+  problemSolved ProblemSolved[]
+  submission    Submission[]
 }
 
 model Problem {
-  id                 String     @id @default(uuid())
+  id                 String              @id @default(uuid())
   title              String
   description        String
   difficulty         Difficulty
   tags               String[]
   userId             String
-  example            Json
-  constraints        String[]
+  examples           Json
+  constraints        String
   hints              String?
   editorial          String?
-  testCases          Json
+  testCases          Json                @map("testcases")
   codeSnippets       Json
-  createdAt          DateTime   @default(now())
-  updatedAt          DateTime   @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   referenceSolutions Json
-  user               User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  submission Submission[]
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemsPlaylists  ProblemInPlaylist[]
+  solvedBy           ProblemSolved[]
+  submission         Submission[]
 }
 
 model Submission {
-  id            String   @id @default(uuid())
+  id            String           @id @default(uuid())
   userId        String
   problemId     String
-
   sourceCode    Json
   language      String
-
   stdin         String?
   stdout        String?
   stderr        String?
   compileOutput String?
-
   status        String
   memory        String?
   time          String?
-
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  problem       Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  testCases TestCaseResult[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  problem       Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  testCases     TestCaseResult[]
 }
-model TestCaseResult{
 
+model TestCaseResult {
+  id            String     @id @default(uuid())
+  submissionId  String
+  testCase      Int
+  passed        Boolean
+  stdout        String?
+  expected      String
+  stderr        String?
+  compileOutput String?
+  status        String
+  memory        String?
+  time          String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  submission    Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
+}
+
+model ProblemSolved {
+  id        String   @id @default(uuid())
+  userId    String
+  problemId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, problemId])
+}
+
+model Playlist {
+  id          String              @id @default(uuid())
+  name        String
+  description String?
+  userId      String
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problems    ProblemInPlaylist[]
+
+  @@unique([name, userId])
+}
+
+model ProblemInPlaylist {
+  id         String   @id @default(uuid())
+  playListId String
+  problemId  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  playlist   Playlist @relation(fields: [playListId], references: [id], onDelete: Cascade)
+  problem    Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([playListId, problemId])
 }
 
 enum UserRole {

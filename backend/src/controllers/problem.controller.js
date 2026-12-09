@@ -12,17 +12,17 @@ const sleep = (ms) =>
 
 export const createProblem = async (req, res) => {
 
-    const {
-        title,
-        description,
-        difficulty,
-        tags,
-        example,
-        constraints,
-        testCases,
-        codeSnippets,
-        referenceSolutions
-    } = req.body;
+   const {
+    title,
+    description,
+    difficulty,
+    tags,
+    examples,
+    constraints,
+    testCases,
+    codeSnippets,
+    referenceSolutions
+} = req.body;
 
     if (req.user.role !== "ADMIN") {
         return res.status(403).json({
@@ -193,7 +193,7 @@ export const createProblem = async (req, res) => {
                     description,
                     difficulty,
                     tags,
-                    example,
+                    examples,
                     constraints,
                     testCases,
                     codeSnippets,
@@ -235,7 +235,7 @@ export const getAllProblems = async (req, res) => {
         }
 
         res.status(200).json({
-            sucess: true,
+            success: true,
             message: "Message Fetched Successfully",
             problems
         })
@@ -264,7 +264,7 @@ export const getProblemById = async (req, res) => {
         }
 
         return res.status(200).json({
-            sucess: true,
+            success: true,
             message: "Message Fetched Successfully",
             problem
 
@@ -277,7 +277,47 @@ export const getProblemById = async (req, res) => {
     }
 };
 
-export const updateProblem = async (req, res) => { };
+
+export const updateProblem = async (req, res) => {
+  try {
+    // Step 1: Get problem ID from URL
+    const { id } = req.params;
+
+    // Step 2: Check whether problem exists
+    const existingProblem = await db.problem.findUnique({
+      where: { id }
+    });
+
+    if (!existingProblem) {
+      return res.status(404).json({
+        success: false,
+        message: "Problem not found"
+      });
+    }
+
+    // Step 3: Update problem
+    const updatedProblem = await db.problem.update({
+      where: { id },
+      data: req.body
+    });
+
+    // Step 4: Send response
+    return res.status(200).json({
+      success: true,
+      message: "Problem updated successfully",
+      problem: updatedProblem
+    });
+
+  } catch (error) {
+    console.error("Error updating problem:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Error while updating problem"
+    });
+  }
+};
+
 
 export const deleteProblem = async (req, res) => {
     const {id} = req.params;
@@ -307,5 +347,33 @@ export const deleteProblem = async (req, res) => {
     }
  };
 
-export const getAllProblemsSolvedByUser =
-    async (req, res) => { };
+
+export const getAllProblemsSolvedByUser = async (req, res) => {
+  try {
+    const problems = await db.problem.findMany({
+      where:{
+        solvedBy:{
+          some:{
+            userId:req.user.id
+          }
+        }
+      },
+      include:{
+        solvedBy:{
+          where:{
+            userId:req.user.id
+          }
+        }
+      }
+    })
+
+    res.status(200).json({
+      success:true,
+      message:"Problems fetched successfully",
+      problems
+    })
+  } catch (error) {
+    console.error("Error fetching problems :" , error);
+    res.status(500).json({error:"Failed to fetch problems"})
+  }
+};
