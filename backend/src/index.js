@@ -14,12 +14,17 @@ dotenv.config();
 
 const app = express();
 
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: [
+      "http://localhost:5173",
+      "https://leet-lab-production-acf7ca94.up.railway.app",
+    ],
     credentials: true,
   })
 );
+
 
 app.use(cookieParser());
 app.use(express.json());
