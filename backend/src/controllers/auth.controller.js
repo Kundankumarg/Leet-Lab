@@ -26,7 +26,7 @@ export const register = async (req, res) => {
             },
         });
 
-        if (existingUser && existingUser.id !== req.user.id) {
+        if (existingUser) {
             return res.status(409).json({
                 success: false,
                 message: "This email is already registered",
