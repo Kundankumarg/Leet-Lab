@@ -16,7 +16,7 @@ authRoute.post("/register",register)
 
 authRoute.post("/login",login)
 
-authRoute.post("/logout",authMiddleware,logout)
+authRoute.post("/logout", logout)
 
 authRoute.get("/check",authMiddleware,check)
 
