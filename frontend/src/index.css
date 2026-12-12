@@ -51,3 +51,463 @@
     }
   }
   
+
+
+  @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* =========================================================
+   GLOBAL FONT & BASE RESET (Same as your custom theme)
+   ========================================================= */
+* {
+  box-sizing: border-box;
+  font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  color: #00050d;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(244, 138, 191, 0.22), transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(2, 67, 22, 0.18), transparent 45%),
+    linear-gradient(180deg, #cc2a2a 0%, #7966e1 45%, #47a949 100%) !important;
+  background-attachment: fixed !important;
+}
+
+/* =========================================================
+   DAISYUI THEME VARIABLES OVERRIDE (Zero JSX Changes Needed)
+   ========================================================= */
+:root,
+[data-theme] {
+  --color-base-100: #f6f2f2;
+  --color-base-200: #62c3b8;
+  --color-base-300: #74cb95;
+  --color-base-content: #00050d;
+
+  --color-primary: #38a62a;
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #de4020;
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #3302c5;
+  --color-accent-content: #ffffff;
+
+  --color-neutral: #111827;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #2f21f8;
+  --color-info-content: #ffffff;
+
+  --color-success: #14873d;
+  --color-success-content: #ffffff;
+
+  --color-warning: #dcfd47;
+  --color-warning-content: #111827;
+
+  --color-error: #e0531c;
+  --color-error-content: #ffffff;
+
+  --rounded-box: 1.5rem;
+  --rounded-btn: 0.9rem;
+  --rounded-badge: 9999px;
+}
+
+/* =========================================================
+   PAGE WRAPPERS & BACKGROUNDS (HomePage, Profile, ProblemPage)
+   ========================================================= */
+.bg-base-200,
+.bg-gradient-to-br.from-base-300.to-base-200 {
+  background: transparent !important;
+}
+
+/* =========================================================
+   NAVBAR STYLING (Navbar.jsx & ProblemPage.jsx)
+   ========================================================= */
+nav > div.backdrop-blur-lg,
+.navbar.bg-base-100 {
+  background: linear-gradient(135deg, #000303 40%, #0b0ff8 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow: 0 14px 32px rgba(17, 24, 39, 0.14) !important;
+  border-radius: 24px !important;
+}
+
+nav span.text-white,
+.navbar h1 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* =========================================================
+   CARDS & CONTAINERS (Auth Card, Problem Cards, Profile Cards)
+   ========================================================= */
+.card.bg-base-100,
+.bg-white.dark\:bg-gray-800 {
+  background: #989393 !important;
+  border-radius: 28px !important;
+  border: 1.5px solid rgba(1, 3, 0, 0.35) !important;
+  box-shadow:
+    0 20px 45px rgba(17, 24, 39, 0.1),
+    0 4px 14px rgba(219, 39, 119, 0.12) !important;
+  color: #00050d !important;
+  animation: cardPop 0.3s ease-out;
+}
+
+.card.bg-base-200,
+.stat.bg-base-200,
+.stat.bg-base-100 {
+  background: #71c1d7 !important;
+  border: 1.5px solid #0b3fa6 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important;
+  color: #00050d !important;
+}
+
+/* =========================================================
+   TYPOGRAPHY & HEADINGS
+   ========================================================= */
+h1, h2, h3, h4,
+.card-title {
+  color: #00050d !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.4px;
+}
+
+h1 span.text-primary,
+.text-primary {
+  color: #000506 !important;
+}
+
+p.text-gray-500,
+p.text-base-content\/60,
+p.text-base-content\/70,
+.stat-title,
+.stat-desc {
+  color: #060709 !important;
+  font-weight: 600 !important;
+}
+
+.stat-value {
+  color: #111827 !important;
+  font-weight: 800 !important;
+}
+
+/* =========================================================
+   BUTTONS (Coral-Red Gradient Primary & Vibrant Accents)
+   ========================================================= */
+.btn-primary {
+  background: linear-gradient(135deg, rgb(244, 63, 66) 0%, #da3f51 45%, #da3f51 100%) !important;
+  border: none !important;
+  color: #fefefe !important;
+  border-radius: 16px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(10, 217, 253, 0.28) !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 14px 26px rgba(252, 219, 3, 0.4) !important;
+  filter: brightness(1.04);
+}
+
+.btn-secondary {
+  background: #97f0cd !important;
+  color: #eb0867 !important;
+  border: 1.5px solid #f79df0 !important;
+  border-radius: 14px !important;
+  font-weight: 700 !important;
+}
+
+.btn-outline.btn-primary {
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  border: 1.5px solid #3f10ca !important;
+  border-radius: 14px !important;
+}
+
+.btn-outline.btn-primary:hover {
+  background: #db2777 !important;
+  color: #ffffff !important;
+}
+
+.btn-success {
+  background: #47b471 !important;
+  color: #00050d !important;
+  border: 1.5px solid #16a326 !important;
+  border-radius: 14px !important;
+  font-weight: 800 !important;
+}
+
+.btn-error {
+  background: #de0202 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fca5a5 !important;
+  border-radius: 12px !important;
+}
+.btn-warning,
+.btn-warning:disabled {
+  background: #f59e0b !important;   /* Bright Amber/Yellow */
+  border-color: #d97706 !important;
+  opacity: 1 !important;            /* Disabled grey effect hatane ke liye */
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   INPUTS, SELECTS & TEXTAREAS
+   ========================================================= */
+.input,
+.select,
+.textarea,
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  background: #f9fafb !important;
+  border: 1.5px solid #4d70b6 !important;
+  border-radius: 12px !important;
+  color: #111827 !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #657da7 !important;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: #d6387f !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.14) !important;
+  outline: none !important;
+}
+
+.label-text {
+  color: #000308 !important;
+  font-weight: 700 !important;
+}
+
+/* =========================================================
+   PROBLEMS TABLE & DATA TABLES (ProblemTable.jsx)
+   ========================================================= */
+.table {
+  background: #ffffff !important;
+  border-radius: 20px !important;
+  overflow: hidden;
+  border: 1.5px solid #fbcfe8 !important;
+}
+
+.table thead,
+.table thead tr,
+.table th {
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  font-weight: 800 !important;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  border-bottom: 1.5px solid #fbcfe8 !important;
+}
+
+.table tbody tr {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+  transition: background 0.15s ease;
+}
+
+.table tbody tr:nth-child(even) {
+  background: #fff7fb !important;
+}
+
+.table tbody tr:hover {
+  background: #fce7f3 !important;
+}
+
+.table a {
+  color: #0f02c5 !important;
+  font-weight: 700 !important;
+}
+
+/* =========================================================
+   TABS & BADGES
+   ========================================================= */
+.tabs-bordered {
+  background: #f2f4f6 !important;
+  padding: 6px !important;
+  border-radius: 14px !important;
+  margin: 12px !important;
+  border: 1.5px solid #145bea !important;
+}
+
+.tab {
+  color: #010712 !important;
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+  border: none !important;
+}
+
+.tab-active {
+  background: #340308 !important;
+  color: #fa0a0a !important;
+  box-shadow: 0 4px 12px rgba(86, 7, 7, 0.15) !important;
+}
+
+.badge-warning {
+  background: #fde047 !important;
+  color: #111827 !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
+
+.badge-success {
+  background: #4dd682 !important;
+  color: #00050d !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
+
+.badge-error {
+  background: #f43f42 !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
+
+.badge-outline.badge-warning,
+.badge-outline.badge-primary {
+  background: #fdf2f8 !important;
+  color: #fd0474 !important;
+  border: 1px solid #fbcfe8 !important;
+  font-weight: 800 !important;
+}
+
+/* =========================================================
+   LOGIN & SIGNUP RIGHT PANEL (AuthImagePattern.jsx)
+   ========================================================= */
+.bg-slate-900 {
+  background: linear-gradient(180deg, #db1883 0%, #2168f8 48%, #4ef0dd 100%) !important;
+}
+
+.bg-slate-800 {
+  background: #111827 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+}
+
+/* =========================================================
+   DROPDOWN MENUS
+   ========================================================= */
+.dropdown-content.menu {
+  background: #ffffff !important;
+  border: 1.5px solid #fbcfe8 !important;
+  border-radius: 18px !important;
+  color: #111827 !important;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Input: aur Output: headings ko zyada highlight aur sharp karne ke liye */
+.text-indigo-300 {
+  display: inline-block !important;
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  border: 1.5px solid #f472b6 !important;
+  padding: 2px 10px !important;
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.4px !important;
+  margin-right: 8px;
+}
+
+/* Explanation: */
+.text-emerald-300 {
+  display: inline-block !important;
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1.5px solid #34d399 !important;
+  padding: 2px 10px !important;
+  border-radius: 8px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.4px !important;
+}
+
+/* 5 3 aur 8 wale value boxes ko zyada highlight karne ke liye */
+.bg-black\/90 {
+  display: inline-block !important;
+  background: #0f172a !important;
+  color: #0ef8b6 !important; /* Bright Yellow text */
+  border: 1.5px solid #38bdf8 !important;
+  padding: 6px 14px !important;
+  border-radius: 10px !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* =========================================================
+   ANIMATIONS (Preserved from your original index.css)
+   ========================================================= */
+@keyframes cardPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-blink {
+  animation: blink 1s infinite;
+}
+
+.animate-pulse {
+  animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.delay-100 {
+  animation-delay: 1s;
+}
+
+.delay-200 {
+  animation-delay: 2s;
+}
+
+.delay-300 {
+  animation-delay: 3s;
+}
+
+.delay-500 {
+  animation-delay: 5s;
+}
+
+.delay-700 {
+  animation-delay: 7s;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}

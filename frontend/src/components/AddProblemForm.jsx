@@ -13,10 +13,12 @@ import {
   Download,
 } from "lucide-react";
 import Editor from "@monaco-editor/react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { useProblemStore } from "../store/useProblemStore";
+import { useActions } from "../store/useActions";
 
 const problemSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -24,8 +26,8 @@ const problemSchema = z.object({
   difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
   tags: z.array(z.string()).min(1, "At least one tag is required"),
   constraints: z.string().min(1, "Constraints are required"),
-  hints: z.string().optional(),
-  editorial: z.string().optional(),
+  hints: z.string().optional().nullable(),
+  editorial: z.string().optional().nullable(),
   testCases: z
     .array(
       z.object({
@@ -38,17 +40,17 @@ const problemSchema = z.object({
     JAVASCRIPT: z.object({
       input: z.string().min(1, "Input is required"),
       output: z.string().min(1, "Output is required"),
-      explanation: z.string().optional(),
+      explanation: z.string().optional().nullable(),
     }),
     PYTHON: z.object({
       input: z.string().min(1, "Input is required"),
       output: z.string().min(1, "Output is required"),
-      explanation: z.string().optional(),
+      explanation: z.string().optional().nullable(),
     }),
     JAVA: z.object({
       input: z.string().min(1, "Input is required"),
       output: z.string().min(1, "Output is required"),
-      explanation: z.string().optional(),
+      explanation: z.string().optional().nullable(),
     }),
   }),
   codeSnippets: z.object({
@@ -63,7 +65,6 @@ const problemSchema = z.object({
   }),
 });
 
-// Sample problem data for pre-filling the form
 // Sample problem data for pre-filling the form
 const sampledpData = {
   title: "Climbing Stairs",
@@ -513,6 +514,11 @@ public class Main {
 };
 
 const CreateProblemForm = () => {
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
+  const { getProblemById, problem, isProblemLoading } = useProblemStore();
+  const { onUpdateProblem } = useActions();
+
   const [sampleType, setSampleType] = useState("DP"); // Default to array problem
   const navigation = useNavigate();
   const {
@@ -564,21 +570,83 @@ const CreateProblemForm = () => {
     name: "tags",
   });
 
+  useEffect(() => {
+    if (isEditMode && id) {
+      getProblemById(id);
+    }
+  }, [isEditMode, id, getProblemById]);
+
+  useEffect(() => {
+    if (isEditMode && problem && problem.id === id) {
+      const formattedTags = problem.tags?.length ? problem.tags : [""];
+      const formattedTestCases = problem.testCases?.length
+        ? problem.testCases
+        : [{ input: "", output: "" }];
+
+      replaceTags(formattedTags);
+      replaceTestCases(formattedTestCases);
+
+      reset({
+        title: problem.title || "",
+        description: problem.description || "",
+        difficulty: problem.difficulty || "EASY",
+        tags: formattedTags,
+        constraints: problem.constraints || "",
+        hints: problem.hints || "",
+        editorial: problem.editorial || "",
+        testCases: formattedTestCases,
+        examples: {
+          JAVASCRIPT: {
+            input: problem.examples?.JAVASCRIPT?.input || "",
+            output: problem.examples?.JAVASCRIPT?.output || "",
+            explanation: problem.examples?.JAVASCRIPT?.explanation || "",
+          },
+          PYTHON: {
+            input: problem.examples?.PYTHON?.input || "",
+            output: problem.examples?.PYTHON?.output || "",
+            explanation: problem.examples?.PYTHON?.explanation || "",
+          },
+          JAVA: {
+            input: problem.examples?.JAVA?.input || "",
+            output: problem.examples?.JAVA?.output || "",
+            explanation: problem.examples?.JAVA?.explanation || "",
+          },
+        },
+        codeSnippets: {
+          JAVASCRIPT: problem.codeSnippets?.JAVASCRIPT || "",
+          PYTHON: problem.codeSnippets?.PYTHON || "",
+          JAVA: problem.codeSnippets?.JAVA || "",
+        },
+        referenceSolutions: {
+          JAVASCRIPT: problem.referenceSolutions?.JAVASCRIPT || "",
+          PYTHON: problem.referenceSolutions?.PYTHON || "",
+          JAVA: problem.referenceSolutions?.JAVA || "",
+        },
+      });
+    }
+  }, [isEditMode, problem, id, reset, replaceTags, replaceTestCases]);
+
   const [isLoading, setIsLoading] = useState(false);
   const onSubmit = async (value) => {
     try {
-      // stringify the data
       setIsLoading(true);
-      const res = await axiosInstance.post("/problems/create-problem", value);
+      if (isEditMode) {
+        const success = await onUpdateProblem(id, value);
+        if (success) {
+          navigation("/");
+        }
+      } else {
+        const res = await axiosInstance.post("/problems/create-problem", value);
 
-      console.log(res.data);
-      toast.success(res.data.message);
-      navigation("/");
+        console.log(res.data);
+        toast.success(res.data.message);
+        navigation("/");
+      }
     } catch (error) {
-      console.log("Error creating problem:", error.response?.data);
+      console.log("Error saving problem:", error.response?.data);
       console.log("Status:", error.response?.status);
       toast.error(
-        error.response?.data?.message || "Error creating problem"
+        error.response?.data?.message || "Error saving problem"
       );
     } finally {
       setIsLoading(false);
@@ -598,6 +666,14 @@ const CreateProblemForm = () => {
     reset(sampleData);
   };
 
+  if (isEditMode && isProblemLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
+      </div>
+    );
+  }
+
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
       <div className="card bg-base-100 shadow-xl">
@@ -605,37 +681,39 @@ const CreateProblemForm = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 pb-4 border-b">
             <h2 className="card-title text-2xl md:text-3xl flex items-center gap-3">
               <FileText className="w-6 h-6 md:w-8 md:h-8 text-primary" />
-              Create Problem
+              {isEditMode ? "Edit Problem" : "Create Problem"}
             </h2>
 
-            <div className="flex flex-col md:flex-row gap-3 mt-4 md:mt-0">
-              <div className="join">
+            {!isEditMode && (
+              <div className="flex flex-col md:flex-row gap-3 mt-4 md:mt-0">
+                <div className="join">
+                  <button
+                    type="button"
+                    className={`btn join-item ${sampleType === "DP" ? "btn-active" : ""
+                      }`}
+                    onClick={() => setSampleType("array")}
+                  >
+                    DP Problem
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn join-item ${sampleType === "string" ? "btn-active" : ""
+                      }`}
+                    onClick={() => setSampleType("string")}
+                  >
+                    String Problem
+                  </button>
+                </div>
                 <button
                   type="button"
-                  className={`btn join-item ${sampleType === "DP" ? "btn-active" : ""
-                    }`}
-                  onClick={() => setSampleType("array")}
+                  className="btn btn-secondary gap-2"
+                  onClick={loadSampleData}
                 >
-                  DP Problem
-                </button>
-                <button
-                  type="button"
-                  className={`btn join-item ${sampleType === "string" ? "btn-active" : ""
-                    }`}
-                  onClick={() => setSampleType("string")}
-                >
-                  String Problem
+                  <Download className="w-4 h-4" />
+                  Load Sample
                 </button>
               </div>
-              <button
-                type="button"
-                className="btn btn-secondary gap-2"
-                onClick={loadSampleData}
-              >
-                <Download className="w-4 h-4" />
-                Load Sample
-              </button>
-            </div>
+            )}
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
@@ -1050,7 +1128,7 @@ const CreateProblemForm = () => {
                 ) : (
                   <>
                     <CheckCircle2 className="w-5 h-5" />
-                    Create Problem
+                    {isEditMode ? "Update Problem" : "Create Problem"}
                   </>
                 )}
               </button>
