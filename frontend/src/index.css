@@ -1,59 +1,4 @@
-@import "tailwindcss";
-@plugin "daisyui";
-
-@keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
-  
-  .animate-blink {
-    animation: blink 1s infinite;
-  }
-  
-  .animate-pulse {
-    animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-  
-  .delay-100 {
-    animation-delay: 1s;
-  }
-  
-  .delay-200 {
-    animation-delay: 2s;
-  }
-  
-  .delay-300 {
-    animation-delay: 3s;
-  }
-  
-  .delay-500 {
-    animation-delay: 5s;
-  }
-  
-  .delay-700 {
-    animation-delay: 7s;
-  }
-  
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 0.3;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.8;
-      transform: scale(1.05);
-    }
-  }
-  
-
-
-  @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 @plugin "daisyui";
 
@@ -248,11 +193,12 @@ p.text-base-content\/70,
   border: 1px solid #fca5a5 !important;
   border-radius: 12px !important;
 }
+
 .btn-warning,
 .btn-warning:disabled {
-  background: #f59e0b !important;   /* Bright Amber/Yellow */
+  background: #f59e0b !important;
   border-color: #d97706 !important;
-  opacity: 1 !important;            /* Disabled grey effect hatane ke liye */
+  opacity: 1 !important;
   cursor: not-allowed;
 }
 
@@ -439,7 +385,7 @@ input[type="password"] {
 .bg-black\/90 {
   display: inline-block !important;
   background: #0f172a !important;
-  color: #0ef8b6 !important; /* Bright Yellow text */
+  color: #0ef8b6 !important;
   border: 1.5px solid #38bdf8 !important;
   padding: 6px 14px !important;
   border-radius: 10px !important;
@@ -509,5 +455,124 @@ input[type="password"] {
   50% {
     opacity: 0.8;
     transform: scale(1.05);
+  }
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE OVERRIDES ONLY (max-width: 768px)
+   Desktop/Laptop view bilkul unchanged rahega
+   ========================================================= */
+@media (max-width: 768px) {
+  html, body, #root {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  /* 1. Container & Section Spacing */
+  main, .container, section {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  h1 {
+    font-size: 1.45rem !important;
+    line-height: 1.25 !important;
+  }
+
+  h2 {
+    font-size: 1.2rem !important;
+  }
+
+  /* 2. Navbar Clean Wrap on Phone */
+  nav > div.backdrop-blur-lg,
+  .navbar,
+  nav {
+    flex-wrap: wrap !important;
+    padding: 0.65rem 0.75rem !important;
+    gap: 0.5rem !important;
+    border-radius: 18px !important;
+  }
+
+  /* 3. ProblemTable Horizontal Swipe (No Page Overflow) */
+  .overflow-x-auto,
+  .table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.55rem 0.65rem !important;
+    font-size: 0.82rem !important;
+    white-space: nowrap !important;
+  }
+
+  /* 4. Search, Filter & Action Bars Wrap */
+  .flex.justify-between,
+  .flex.items-center.gap-4,
+  .flex.gap-4 {
+    flex-wrap: wrap !important;
+    gap: 0.6rem !important;
+  }
+
+  input[type="text"],
+  input[type="search"],
+  select,
+  .input,
+  .select {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* 5. Multi-Column Grids -> Single Column Stack */
+  .grid-cols-2,
+  .grid-cols-3,
+  .grid-cols-4,
+  .md\:grid-cols-2,
+  .lg\:grid-cols-2,
+  .lg\:grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 6. Code Editor & Testcase Boxes on Mobile */
+  .monaco-editor,
+  .cm-editor,
+  textarea {
+    min-height: 250px !important;
+    font-size: 13px !important;
+  }
+
+  .bg-black\/90 {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    font-size: 13px !important;
+  }
+
+  /* 7. Cards & Modals Fit Inside Phone Screen */
+  .card.bg-base-100,
+  .card.bg-base-200,
+  .modal-box {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    padding: 1rem !important;
+    border-radius: 20px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* 8. Tabs & Buttons Touch Sizing */
+  .tabs-bordered {
+    margin: 8px 0 !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .btn {
+    min-height: 2.25rem !important;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+    font-size: 0.85rem !important;
   }
 }
